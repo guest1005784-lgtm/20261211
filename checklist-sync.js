@@ -29,11 +29,11 @@
       t.disabled = !editable || (t.dataset.weekdays && !t.dataset.weekdays.split(',').map(Number).includes(weekday));
     });
     reset.disabled = !editable || !tasks.some(t => t.checked && !t.disabled);
-    date.disabled = busy || !!saving || pending.length > 0;
-    choose.disabled = !supported || !db || busy || !!saving || !writer || pending.length > 0;
+    date.disabled = busy || reading || !!saving || pending.length > 0;
+    choose.disabled = !supported || !db || busy || reading || !!saving || !writer || pending.length > 0;
     choose.textContent = directory ? '저장 폴더 변경' : '로그 저장 폴더 선택';
     retry.hidden = !directory && !error && writer;
-    retry.disabled = busy || !!saving || !supported || !db;
+    retry.disabled = busy || reading || !!saving || !supported || !db;
     retry.textContent = connected && writer && !error && !pending.length ? '기록 새로고침' : '다시 연결';
     folderLabel.textContent = directory ? '저장 위치: '+directory.name+' / '+date.value+'.log' : '내 문서 안에 전용 폴더를 만든 뒤 선택해 주세요. 기록은 이 PC에만 저장됩니다.';
     if (!supported) status.textContent = '이 브라우저는 폴더 자동 저장을 지원하지 않습니다. PC용 Chrome 또는 Edge로 열어 주세요.';
