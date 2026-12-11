@@ -887,6 +887,7 @@ tr:last-child td {
   break-inside: avoid;
 }
 .close-room-overview {
+  border: 2px solid var(--blue);
   margin-bottom: 12px;
 }
 .close-overview-groups,
