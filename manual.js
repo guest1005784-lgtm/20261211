@@ -109,6 +109,51 @@
     update(0);
   }
 
+  function initializeStaffLayout() {
+    const desktop = window.matchMedia('screen and (min-width: 1100px)');
+    const groups = [...document.querySelectorAll('#panel-staff .staff-steps')];
+    let frame;
+
+    function layout() {
+      frame = undefined;
+      groups.forEach((group) => {
+        const cards = [...group.children];
+        if (!desktop.matches) {
+          group.classList.remove('is-staggered');
+          cards.forEach((card) => {
+            card.style.removeProperty('--staff-row-start');
+            card.style.removeProperty('--staff-row-span');
+          });
+          return;
+        }
+        if (!group.getBoundingClientRect().width) return;
+
+        // Keep DOM/keyboard order 1, 2, 3... while odd/even cards stack independently.
+        const heights = cards.map((card) => Math.ceil(card.getBoundingClientRect().height));
+        const nextRow = [1, 1];
+        cards.forEach((card, index) => {
+          const column = index % 2;
+          card.style.setProperty('--staff-row-start', nextRow[column]);
+          card.style.setProperty('--staff-row-span', heights[index]);
+          nextRow[column] += heights[index] + 12;
+        });
+        group.classList.add('is-staggered');
+      });
+    }
+
+    function scheduleLayout() {
+      if (!frame) frame = requestAnimationFrame(layout);
+    }
+
+    const observer = new ResizeObserver(scheduleLayout);
+    groups.forEach((group) => {
+      observer.observe(group);
+      [...group.children].forEach((card) => observer.observe(card));
+    });
+    desktop.addEventListener('change', scheduleLayout);
+    scheduleLayout();
+  }
+
   function initializeTabs() {
     const keys = ['pos', 'staff', 'check'];
     const tabs = keys.map((key) => document.getElementById('tab-' + key));
@@ -163,6 +208,7 @@
   initializeTheme();
   initializeGallery();
   initializeTabs();
+  initializeStaffLayout();
   document.querySelector('[data-action="print"]').addEventListener('click', () => {
     window.print();
   });
