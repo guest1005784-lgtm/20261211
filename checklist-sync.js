@@ -60,7 +60,7 @@
     if (error) status.textContent = error + (queue.length ? ' · 저장 대기 '+queue.length+'건. 다시 연결을 눌러 주세요.' : ' · 다시 연결을 눌러 주세요.');
     else if (!bridge) status.textContent = '공유 저장소에 연결 중입니다…';
     else if (queue.length) status.textContent = '체크 탭에 저장 중… '+queue.length+'건'+(!storageAvailable ? ' · 이 창을 닫지 마세요.' : '');
-    else if (!loaded.has(date.value) || loading) status.textContent = '선택한 날짜의 기록을 불러오는 중입니다…';
+    else if (!loaded.has(date.value)) status.textContent = '선택한 날짜의 기록을 불러오는 중입니다…';
     else status.textContent = (readOnly ? '지난 기록 · 조회 전용. 수정·삭제는 관리자에게 요청하세요.' : '체크 탭에 자동 저장됩니다. 다른 기기에서도 확인할 수 있습니다.') + (!storageAvailable ? ' · 브라우저 임시 저장 사용 불가.' : '');
   }
   function rpc(action, payload) {
