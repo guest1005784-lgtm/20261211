@@ -886,6 +886,16 @@ tr:last-child td {
   gap: 12px;
   break-inside: avoid;
 }
+.close-room-overview {
+  margin-bottom: 12px;
+}
+.close-overview-groups,
+.close-overview-group {
+  display: contents;
+}
+.close-overview-label {
+  display: none;
+}
 .staff-step .step-no {
   display: grid;
   place-items: center;
@@ -1074,6 +1084,9 @@ tr:last-child td {
   .staff-step {
     padding: 9px;
     gap: 8px;
+  }
+  .close-room-overview {
+    margin-bottom: 7px;
   }
   .staff-steps {
     gap: 7px;
@@ -1506,6 +1519,31 @@ tr:last-child td {
 
   #staff-duty .routine-quick {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .close-overview-groups {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 14px;
+  }
+
+  .close-overview-group {
+    display: block;
+    min-width: 0;
+  }
+
+  .close-overview-group + .close-overview-group {
+    border-left: 1px solid var(--line);
+    padding-left: 20px;
+  }
+
+  .close-overview-group > p:first-child {
+    margin-top: 0;
+  }
+
+  .close-overview-label {
+    display: block;
   }
 
   #panel-staff .staff-steps.is-staggered {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>아이원 | 업무 매뉴얼</title>
-    <link rel="stylesheet" href="styles/common.css?v=2f3b052ff7e9" />
+    <link rel="stylesheet" href="styles/common.css?v=f9a2784adc8d" />
   </head>
   <body>
     <header>
@@ -609,36 +609,47 @@
             <span>매일 퇴근 2시간 전</span><span>별도 기재 업무는 일정 주기마다</span
             ><span class="exception">라스트타임까지 손님이 있는 방은 제외</span>
           </div>
-          <div class="staff-steps">
-            <article class="staff-step">
-              <span class="step-no">0</span>
-              <div>
-                <h3>전체 룸 체크</h3>
-                <div class="staff-tags">
-                  <span>매장 대여품 확인</span><span>쓰레기봉투 교체</span
-                  ><span>각 방 골프공 보충</span>
+          <article class="staff-step close-room-overview">
+            <span class="step-no">0</span>
+            <div>
+              <h3>전체 룸 체크</h3>
+              <div class="close-overview-groups">
+                <div class="close-overview-group">
+                  <p class="close-overview-label"><b>비품 확인·보충</b></p>
+                  <div class="staff-tags">
+                    <span>매장 대여품 확인</span><span>쓰레기봉투 교체</span
+                    ><span>각 방 골프공 보충</span>
+                  </div>
+                  <div class="staff-thresholds">
+                    <div>물티슈<b>1/3 이하 교체</b></div>
+                    <div>휴지<b>손가락 반 마디 이하 교체</b></div>
+                  </div>
                 </div>
-                <div class="staff-thresholds">
-                  <div>물티슈<b>1/3 이하 교체</b></div>
-                  <div>휴지<b>손가락 반 마디 이하 교체</b></div>
+                <div class="close-overview-group">
+                  <p><b>흡연실 재떨이 교체</b></p>
+                  <div class="staff-tags">
+                    <span>8번방 흡연실</span><span>9번방 흡연실</span
+                    ><span>9번방 옆 공용 흡연실</span>
+                  </div>
                 </div>
-                <p><b>흡연실 재떨이 교체</b></p>
-                <div class="staff-tags">
-                  <span>8번방 흡연실</span><span>9번방 흡연실</span
-                  ><span>9번방 옆 공용 흡연실</span>
+                <div class="close-overview-group">
+                  <p><b>은쟁반 세척 및 정돈</b></p>
+                  <p>은쟁반(물통 &amp; 물컵 + 쌀과자 &amp; 쿠키 &amp; 사탕) 전부 세척 후 정돈.</p>
+                  <p class="small">
+                    정돈 방식은 <a class="case-link" href="#staff-duty">근무 시 1번과 동일 ↗</a>
+                  </p>
                 </div>
-                <p><b>은쟁반 세척 및 정돈</b></p>
-                <p>은쟁반(물통 &amp; 물컵 + 쌀과자 &amp; 쿠키 &amp; 사탕) 전부 세척 후 정돈.</p>
-                <p class="small">
-                  정돈 방식은 <a class="case-link" href="#staff-duty">근무 시 1번과 동일 ↗</a>
-                </p>
-                <p><b>8·9번방 뒤쪽 창고 골프공 회수</b></p>
-                <div class="staff-days cycle-days">
-                  <div data-cycle-weekday="2">화요일<strong>골프공 회수</strong></div>
-                  <div data-cycle-weekday="5">금요일<strong>골프공 회수</strong></div>
+                <div class="close-overview-group">
+                  <p><b>8·9번방 뒤쪽 창고 골프공 회수</b></p>
+                  <div class="staff-days cycle-days">
+                    <div data-cycle-weekday="2">화요일<strong>골프공 회수</strong></div>
+                    <div data-cycle-weekday="5">금요일<strong>골프공 회수</strong></div>
+                  </div>
                 </div>
               </div>
-            </article>
+            </div>
+          </article>
+          <div class="staff-steps">
             <article class="staff-step">
               <span class="step-no">1</span>
               <div>
