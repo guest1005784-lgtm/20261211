@@ -2,6 +2,25 @@
 
 사이트: https://guest1005784-lgtm.github.io/20261211/
 
+## 코드 구조
+
+- `index.html`: 매뉴얼 본문과 체크리스트 마크업
+- `styles/common.css`: 공통 테마·레이아웃·컴포넌트·모바일·인쇄 스타일
+- `manual.js`: 다크 모드, 탭 전환, POS 사진 이동·확대, 인쇄 버튼
+- `assets/images/`: HTML에서 분리한 원본 POS 화면 이미지
+- `checklist-sync.js`: 체크리스트 화면 상태와 로그 저장 대기열
+- `checklist-log-store.js`: 날짜별 로그 형식과 파일 읽기·추가 저장
+- `scripts/update-asset-versions.cjs`: 파일 내용에 맞춰 CSS·JS·이미지 캐시 버전 갱신
+
+본문은 HTML에서, 디자인은 공통 CSS에서 수정합니다. 파일을 수정한 뒤 아래 명령으로
+HTML의 자산 버전을 갱신하면 GitHub Pages에서 이전 캐시를 계속 사용하는 문제를 줄일 수 있습니다.
+
+```sh
+node scripts/update-asset-versions.cjs
+```
+
+`.prettierrc.json`에 HTML·CSS·JavaScript의 공통 포맷 기준을 두었습니다.
+
 ## PC 로그 저장
 
 1. PC용 Chrome 또는 Edge에서 체크리스트를 엽니다.
@@ -22,8 +41,10 @@
 ## 검사
 
 ```sh
+node --check manual.js
 node --check checklist-log-store.js
 node --check checklist-sync.js
+node scripts/update-asset-versions.cjs --check
 node --test checklist-log-store.test.cjs checklist-sync.test.cjs
 ```
 
