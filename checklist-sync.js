@@ -10,6 +10,7 @@
   const supported = typeof window.showDirectoryPicker === 'function' && !!navigator.locks;
   let db, directory, pending = [], busy = true, connected = false, writer = false;
   let error = '', loadedDate = '', releaseWriter;
+  let saving = null, journal = Promise.resolve(), reading = false, revision = 0;
   let today = log.timestamp().slice(0,10);
   date.value = today; date.max = today;
   function describe(e) {
@@ -22,21 +23,22 @@
     const weekday = new Date(date.value+'T12:00:00Z').getUTCDay(), due = [2,5].includes(weekday);
     const state = {...snapshots.get(date.value)};
     pending.filter(e => e.at.slice(0,10) === date.value).forEach(e => { state[e.task] = e.checked; });
-    const editable = supported && connected && writer && !busy && !pending.length && !error && date.value === today && loadedDate === date.value;
+    const editable = supported && connected && writer && !busy && !error && date.value === today && loadedDate === date.value;
     tasks.forEach(t => {
       t.checked = state[t.dataset.task] === true;
       t.disabled = !editable || (t.dataset.weekdays && !t.dataset.weekdays.split(',').map(Number).includes(weekday));
     });
     reset.disabled = !editable || !tasks.some(t => t.checked && !t.disabled);
-    date.disabled = busy;
-    choose.disabled = !supported || !db || busy || !writer || pending.length > 0;
+    date.disabled = busy || !!saving || pending.length > 0;
+    choose.disabled = !supported || !db || busy || !!saving || !writer || pending.length > 0;
     choose.textContent = directory ? '저장 폴더 변경' : '로그 저장 폴더 선택';
     retry.hidden = !directory && !error && writer;
-    retry.disabled = busy || !supported || !db;
+    retry.disabled = busy || !!saving || !supported || !db;
     retry.textContent = connected && writer && !error && !pending.length ? '기록 새로고침' : '다시 연결';
     folderLabel.textContent = directory ? '저장 위치: '+directory.name+' / '+date.value+'.log' : '내 문서 안에 전용 폴더를 만든 뒤 선택해 주세요. 기록은 이 PC에만 저장됩니다.';
     if (!supported) status.textContent = '이 브라우저는 폴더 자동 저장을 지원하지 않습니다. PC용 Chrome 또는 Edge로 열어 주세요.';
     else if (error) status.textContent = error + (pending.length ? ' · 파일 저장 대기 '+pending.length+'건. 이 창을 닫지 마세요.' : '');
+    else if (pending.length || saving) status.textContent = 'PC 로그 파일에 저장 중… '+pending.length+'건 · 계속 체크할 수 있습니다.';
     else if (busy) status.textContent = pending.length ? 'PC 로그 파일에 저장 중… '+pending.length+'건' : '로그 파일을 확인하는 중입니다…';
     else if (!writer) status.textContent = '다른 탭에서 체크리스트를 편집 중입니다. 그 탭을 닫고 다시 연결을 눌러 주세요. 현재 탭은 조회만 가능합니다.';
     else if (!directory) status.textContent = '저장 폴더를 선택하면 체크리스트를 사용할 수 있습니다.';
@@ -76,6 +78,13 @@
       tx.onabort = tx.onerror = () => reject(tx.error || request.error || new Error('브라우저 임시 저장에 실패했습니다.'));
     });
   }
+  function persistPending() {
+    // Serialize journal writes as well as file writes; an old acknowledgement must
+    // never overwrite newly queued clicks in IndexedDB.
+    const write = journal.catch(() => {}).then(() => setting({directory,pending:[...pending]}));
+    journal = write;
+    return write;
+  }
   async function acquireWriter() {
     if (writer) return true;
     return new Promise(resolve => {
@@ -89,44 +98,62 @@
     const selected = date.value, result = await log.read(directory,selected);
     snapshots.set(selected,result.state); loadedDate = selected;
   }
-  async function flush() {
-    if (pending.length && !writer) throw new Error('다른 탭이 편집 중이라 저장하지 않았습니다.');
-    if (await directory.queryPermission({mode:'readwrite'}) !== 'granted') {
-      connected = false; throw new DOMException('Permission required','NotAllowedError');
-    }
-    while (pending.length) {
-      const selected = pending[0].at.slice(0,10), batch = pending.filter(e => e.at.slice(0,10) === selected);
-      const result = await log.append(directory,selected,batch);
-      snapshots.set(selected,result.state);
-      const ids = new Set(batch.map(e => e.id)), remaining = pending.filter(e => !ids.has(e.id));
-      // Acknowledge only after the file stream closes successfully.
-      await setting({directory,pending:remaining});
-      pending = remaining;
-    }
+  function flush() {
+    if (saving) return saving;
+    saving = (async () => {
+      if (pending.length && !writer) throw new Error('다른 탭이 편집 중이라 저장하지 않았습니다.');
+      if (await directory.queryPermission({mode:'readwrite'}) !== 'granted') {
+        connected = false; throw new DOMException('Permission required','NotAllowedError');
+      }
+      while (pending.length) {
+        const selected = pending[0].at.slice(0,10), batch = pending.filter(e => e.at.slice(0,10) === selected);
+        // Capture a batch first, then confirm it is journalled before file I/O.
+        await persistPending();
+        const result = await log.append(directory,selected,batch);
+        snapshots.set(selected,result.state);
+        const ids = new Set(batch.map(e => e.id));
+        // Keep every click added during the awaited append; remove only this batch.
+        pending = pending.filter(e => !ids.has(e.id));
+        await persistPending();
+        render();
+      }
+      error = '';
+    })().finally(() => { saving = null; render(); });
+    render();
+    return saving;
   }
   async function refresh() {
-    if (busy || !directory || !connected || pending.length) return;
-    busy = true; render();
-    try { await readSelected(); error = ''; }
+    if (busy || reading || saving || !directory || !connected || pending.length) return;
+    const selected = date.value, version = revision, blocking = loadedDate !== selected;
+    reading = true;
+    if (blocking) busy = true;
+    render();
+    try {
+      const result = await log.read(directory,selected);
+      // Ignore a background read overtaken by a click or a date change.
+      if (version === revision && date.value === selected && !pending.length && !saving) {
+        snapshots.set(selected,result.state); loadedDate = selected; error = '';
+      }
+    }
     catch (e) { error = describe(e); if (e.name === 'NotAllowedError') connected = false; }
-    finally { busy = false; render(); }
+    finally { reading = false; if (blocking) busy = false; render(); }
   }
   async function enqueue(changes) {
-    if (busy || !writer || !connected || pending.length || date.value !== today || error) { render(); return; }
+    if (busy || !writer || !connected || date.value !== today || error) { render(); return; }
     const at = log.timestamp();
     if (at.slice(0,10) !== date.value) { await rollover(); return; }
     const events = changes.map(c => ({id:crypto.randomUUID(),at,task:c.task,label:taskNames[c.task],checked:c.checked}));
     if (!events.length) return;
-    busy = true; pending = events; render();
+    ++revision; pending.push(...events); render();
     try {
       // Journal durably before writing to disk, so failed writes can be retried.
-      await setting({directory,pending});
-      await flush(); await readSelected(); error = '';
+      await persistPending();
+      await flush();
     } catch (e) { error = describe(e); }
-    finally { busy = false; render(); }
+    finally { render(); }
   }
   async function connectFromGesture() {
-    if (busy || !db || !directory) return;
+    if (busy || saving || !db || !directory) return;
     // Invoke permission UI before awaiting unrelated work: requires user activation.
     const permission = directory.requestPermission({mode:'readwrite'});
     busy = true; render();
@@ -139,7 +166,7 @@
         directory = saved.directory || directory;
         pending = saved.pending || [];
       }
-      if (writer && pending.length) await setting({directory,pending});
+      if (writer && pending.length) await persistPending();
       if (pending.length && writer) await flush();
       await readSelected(); error = '';
     } catch (e) { error = describe(e); }
@@ -171,7 +198,7 @@
     enqueue(tasks.filter(t => t.checked && !t.disabled).map(t => ({task:t.dataset.task,checked:false})));
   });
   async function rollover() {
-    if (busy) return;
+    if (busy || saving || pending.length) return;
     const next = log.timestamp().slice(0,10);
     if (next !== today) {
       if (date.value === today) { date.value = next; loadedDate = ''; }
