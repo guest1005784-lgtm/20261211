@@ -1159,6 +1159,9 @@ tr:last-child td {
   border-radius: 10px;
   color: var(--blue);
 }
+.routine-quick a:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .routine-quick a:hover,
 .routine-quick a:focus-visible {
   border-color: #3788e8;
@@ -1519,7 +1522,11 @@ tr:last-child td {
   }
 
   #staff-duty .routine-quick {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #staff-duty .routine-quick a:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .close-overview-groups {
