@@ -1505,9 +1505,116 @@ tr:last-child td {
   color: var(--ink);
   margin-bottom: 0;
 }
+.check-qr-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--blue);
+  background: var(--bluebg);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 750;
+}
+.check-qr-banner-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.check-qr-banner-actions button,
+.qr-dialog-head button,
+.qr-dialog-actions button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 11px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.check-qr-banner-actions button.danger,
+.qr-dialog-actions button.danger {
+  color: var(--red);
+}
+.qr-dialog {
+  width: min(390px, 92vw);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.qr-dialog::backdrop {
+  background: #000a;
+}
+.qr-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.qr-dialog-head strong {
+  font-size: 16px;
+}
+.qr-code-box {
+  width: min(240px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto 12px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.qr-code-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qr-status {
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--bluebg);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+}
+.qr-status.is-connected {
+  background: var(--greenbg);
+  color: var(--green);
+}
+.qr-status.is-error {
+  background: var(--redbg);
+  color: var(--red);
+}
+.qr-help {
+  margin: 0 0 14px;
+  text-align: center;
+}
+.qr-dialog-actions {
+  display: flex;
+  gap: 8px;
+}
+.qr-dialog-actions button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 13px;
+}
 @media print {
-  .check-log-actions {
-    display: none;
+  .check-log-actions,
+  .check-qr-banner,
+  .qr-dialog {
+    display: none !important;
   }
 }
 /* PC: 업무 설명과 구역별 체크를 넓은 2열로 표시. 모바일·인쇄 배치는 유지. */

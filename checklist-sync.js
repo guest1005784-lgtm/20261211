@@ -1,6 +1,11 @@
 /* PC-only checklist persistence. No Apps Script, Sheets, or network calls. */
 (() => {
   'use strict';
+  const pairParam =
+    typeof location === 'object' && location.search && typeof URLSearchParams === 'function'
+      ? new URLSearchParams(location.search).get('pair') || ''
+      : '';
+  if (pairParam) return;
   const log = window.IoneLogStore,
     get = (id) => document.getElementById(id);
   const date = get('check-date'),
@@ -31,9 +36,50 @@
     journal = Promise.resolve(),
     reading = false,
     revision = 0;
+  const listeners = new Set();
   let today = log.timestamp().slice(0, 10);
   date.value = today;
   date.max = today;
+  function currentMergedState() {
+    const merged = { ...snapshots.get(date.value) };
+    pending
+      .filter((e) => e.at.slice(0, 10) === date.value)
+      .forEach((e) => {
+        merged[e.task] = e.checked;
+      });
+    return merged;
+  }
+  function bridgeState() {
+    const editable =
+      supported &&
+      connected &&
+      writer &&
+      !busy &&
+      !error &&
+      date.value === today &&
+      loadedDate === date.value;
+    return {
+      date: date.value,
+      today,
+      editable,
+      state: currentMergedState(),
+      pendingCount: pending.length,
+      error,
+      connected,
+      writer,
+      supported,
+      directoryName: directory ? directory.name : '',
+    };
+  }
+  function notifyListeners() {
+    if (!listeners.size) return;
+    const snap = bridgeState();
+    listeners.forEach((fn) => {
+      try {
+        fn(snap);
+      } catch (_) {}
+    });
+  }
   function describe(e) {
     if (e.name === 'NotAllowedError' || e.name === 'SecurityError')
       return '폴더 쓰기 권한이 없습니다. 다시 연결을 눌러 허용해 주세요.';
@@ -139,6 +185,7 @@
       ' (전체 룸 홀 바닥)';
     get('check-floor-detail').textContent =
       '격일 청소 예시 기준: ' + mode + ' · 음료 자국은 수시로';
+    notifyListeners();
   }
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -428,5 +475,32 @@
       render();
     }
   }
+  window.IoneChecklistBridge = {
+    getState: bridgeState,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    async applyRemoteToggle(taskId, checked) {
+      if (typeof taskId !== 'string' || !Object.prototype.hasOwnProperty.call(taskNames, taskId)) {
+        return { ok: false, reason: '알 수 없는 체크리스트 항목입니다.' };
+      }
+      if (typeof checked !== 'boolean') {
+        return { ok: false, reason: '잘못된 체크 상태 요청입니다.' };
+      }
+      const target = tasks.find((t) => t.dataset.task === taskId);
+      if (!target || target.disabled) {
+        return {
+          ok: false,
+          reason:
+            date.value !== today
+              ? '카운터 PC가 지난 날짜 조회 중이라 수정할 수 없습니다.'
+              : '현재 카운터 PC에서 편집할 수 없는 항목입니다.',
+        };
+      }
+      await enqueue([{ task: taskId, checked }]);
+      return { ok: true };
+    },
+  };
   boot();
 })();

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>아이원 | 업무 매뉴얼</title>
-    <link rel="stylesheet" href="styles/common.css?v=72e0fde0a83a" />
+    <link rel="stylesheet" href="styles/common.css?v=205add5d43a3" />
   </head>
   <body>
     <header>
@@ -939,7 +939,8 @@
           <div class="check-log-settings" aria-label="PC 로그 저장">
             <div class="check-log-actions">
               <button type="button" id="check-choose-folder">로그 저장 폴더 선택</button
-              ><button type="button" id="check-retry" hidden>다시 연결</button>
+              ><button type="button" id="check-retry" hidden>다시 연결</button
+              ><button type="button" id="check-qr-toggle" disabled>휴대폰 연동 QR</button>
             </div>
             <p class="small" id="check-folder">
               내 문서 안에 전용 폴더를 만든 뒤 선택해 주세요. 기록은 이 PC에만 저장됩니다.
@@ -947,6 +948,13 @@
             <p class="small" id="check-storage" role="status" aria-live="polite">
               로그 저장 기능을 준비하는 중입니다…
             </p>
+            <div class="check-qr-banner" id="check-qr-banner" hidden>
+              <span id="check-qr-banner-text">휴대폰 연동 준비 중…</span>
+              <div class="check-qr-banner-actions">
+                <button type="button" id="check-qr-banner-open">QR 보기</button
+                ><button type="button" id="check-qr-banner-stop" class="danger">연동 종료</button>
+              </div>
+            </div>
           </div>
           <div class="check-progress-head">
             <strong>전체 진행률</strong><b id="check-count" aria-live="polite">0 / 0</b>
@@ -1208,11 +1216,31 @@
             >
           </div>
         </section>
+        <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-dialog-title">
+          <div class="qr-dialog-head">
+            <strong id="qr-dialog-title">휴대폰 체크리스트 연동</strong
+            ><button type="button" id="qr-close">닫기 ×</button>
+          </div>
+          <div class="qr-code-box" id="qr-code-box"></div>
+          <p class="qr-status" id="qr-status" role="status" aria-live="polite">
+            연동 서버에 연결하는 중입니다…
+          </p>
+          <p class="small qr-help">
+            휴대폰 카메라로 QR을 찍으면 매뉴얼과 체크리스트가 열리며, 휴대폰에서 체크한 내용이 이
+            PC 화면과 로그 파일에 자동 저장됩니다. 연동 중에는 이 PC 창을 닫지 마세요.
+          </p>
+          <div class="qr-dialog-actions">
+            <button type="button" id="qr-regenerate">새 QR 발급</button
+            ><button type="button" id="qr-stop" class="danger">연동 종료</button>
+          </div>
+        </dialog>
         <footer class="footer">아이원 · 마감 업무 체크리스트</footer>
       </div>
     </main>
     <script src="manual.js?v=723d280c2ec0"></script>
     <script src="checklist-log-store.js?v=55dd3ceb4b14"></script>
-    <script src="checklist-sync.js?v=46e06d785e31"></script>
+    <script src="checklist-sync.js?v=136892693538"></script>
+    <script src="qr-code.js?v=6d2f3b38e620"></script>
+    <script src="checklist-remote.js?v=9d19b142aac0"></script>
   </body>
 </html>
