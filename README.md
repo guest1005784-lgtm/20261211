@@ -21,6 +21,10 @@ node scripts/update-asset-versions.cjs
 
 `.prettierrc.json`에 HTML·CSS·JavaScript의 공통 포맷 기준을 두었습니다.
 
+근무자 매뉴얼과 체크리스트는 화면 폭 1100px 이상에서 본문을 최대 1440px로 넓혀
+2열로 표시합니다. 더 작은 화면과 인쇄는 기존 1열 배치를 사용하며,
+POS 매뉴얼의 본문 폭은 기존 1000px를 유지합니다.
+
 ## PC 로그 저장
 
 1. PC용 Chrome 또는 Edge에서 체크리스트를 엽니다.

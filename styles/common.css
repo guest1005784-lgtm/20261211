@@ -1,6 +1,7 @@
 /* 공통 테마 · 기본 레이아웃 · 재사용 컴포넌트 */
 :root {
   color-scheme: light;
+  --content-width: 1000px;
   --bg: #f3f5f8;
   --paper: #fff;
   --ink: #182334;
@@ -55,7 +56,7 @@ header {
 header .inner,
 main,
 .nav-inner {
-  max-width: 1000px;
+  max-width: var(--content-width);
   margin: auto;
 }
 .eyebrow {
@@ -817,7 +818,7 @@ tr:last-child td {
   display: none !important;
 }
 .manual-tabs {
-  max-width: 1000px;
+  max-width: var(--content-width);
   margin: auto;
   display: flex;
   gap: 8px;
@@ -1492,6 +1493,107 @@ tr:last-child td {
     display: none;
   }
 }
+/* PC: 업무 설명과 구역별 체크를 넓은 2열로 표시. 모바일·인쇄 배치는 유지. */
+@media screen and (min-width: 1100px) {
+  body:has(#panel-staff:not([hidden]), #panel-check:not([hidden])) {
+    --content-width: 1440px;
+  }
+
+  #panel-staff .staff-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  #staff-duty .routine-quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #staff-duty .staff-step:first-child {
+    grid-row: span 3;
+  }
+
+  #panel-check {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  #panel-check > section {
+    min-width: 0;
+    margin: 0;
+  }
+
+  #panel-check > .check-overview,
+  #panel-check > .footer {
+    grid-column: 1 / -1;
+  }
+
+  #check-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'title title'
+      'conditions controls'
+      'intro stats'
+      'storage progress'
+      'storage cycles'
+      'storage notice';
+    gap: 10px 24px;
+  }
+
+  #check-overview > h2 {
+    grid-area: title;
+    margin: 0;
+  }
+
+  #check-overview > .staff-condition {
+    grid-area: conditions;
+    margin: 0;
+  }
+
+  #check-overview > p {
+    grid-area: intro;
+    margin: 0;
+  }
+
+  #check-overview > .check-top {
+    grid-area: controls;
+    margin: 0;
+  }
+
+  #check-overview > .check-log-settings {
+    grid-area: storage;
+    align-self: start;
+    margin: 0;
+  }
+
+  #check-overview > .check-progress-head {
+    grid-area: stats;
+    align-self: end;
+    margin: 0;
+  }
+
+  #check-overview > progress {
+    grid-area: progress;
+    margin: 0;
+  }
+
+  #check-floor-days {
+    grid-area: cycles;
+    margin: 0;
+  }
+
+  #check-day {
+    grid-area: notice;
+    margin: 0;
+  }
+
+  #check-room {
+    grid-row: span 2;
+  }
+}
+
 /* 콘텐츠에 사용되는 공통 비율 및 간격 */
 .share-1 {
   flex: 1;
