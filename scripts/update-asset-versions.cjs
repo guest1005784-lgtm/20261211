@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const htmlPath = path.join(root, 'index.html');
 const source = fs.readFileSync(htmlPath, 'utf8');
-const extensions = new Set(['.css', '.js', '.png']);
+const extensions = new Set(['.css', '.js', '.png', '.jpg']);
 let assets = 0;
 const updated = source.replace(/\b(src|href)="([^"]+)"/g, (match, attribute, url) => {
   if (/^(?:[a-z]+:|\/|#)/i.test(url)) return match;
