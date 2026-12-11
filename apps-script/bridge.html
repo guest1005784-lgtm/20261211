@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8">
+<script>
+(() => {
+  'use strict';
+  const origin = 'https://guest1005784-lgtm.github.io';
+  const channel = CHANNEL_VALUE;
+  const send = data => window.top.postMessage({service:'ione-check-v1',channel,...data},origin);
+  window.addEventListener('message', event => {
+    const m = event.data;
+    if (event.origin !== origin || event.source !== window.top || !m || m.service !== 'ione-check-v1' || m.channel !== channel) return;
+    const run = google.script.run
+      .withSuccessHandler(result => send({id:m.id,result}))
+      .withFailureHandler(error => send({id:m.id,error:error.message || '저장 서버 오류'}));
+    if (m.action === 'load') run.loadChecklist(m.date);
+    else if (m.action === 'save') run.saveChecklist(m.payload);
+  });
+  send({ready:true});
+})();
+</script>
