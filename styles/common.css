@@ -877,6 +877,9 @@ tr:last-child td {
   display: grid;
   gap: 12px;
 }
+.staff-column {
+  display: contents;
+}
 .staff-step {
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -1508,8 +1511,11 @@ tr:last-child td {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  #staff-duty .staff-step:first-child {
-    grid-row: span 3;
+  #panel-staff .staff-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
   }
 
   #panel-check {
